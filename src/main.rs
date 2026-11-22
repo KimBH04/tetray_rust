@@ -69,6 +69,7 @@ fn draw_board(d: &mut impl RaylibDraw, view: &GameView) {
             d.draw_rectangle_lines(x, y, CELL_SIZE, CELL_SIZE, Color::LIGHTGRAY);
         }
     }
+    draw_shadow(d, view, first_row);
     // 위에서 두 번째 칸 아래 경계선
     d.draw_rectangle(
         BOARD_X,
@@ -84,6 +85,35 @@ fn draw_board(d: &mut impl RaylibDraw, view: &GameView) {
         VISIBLE_ROWS as i32 * CELL_SIZE + 2,
         Color::DARKGRAY,
     );
+}
+
+// 하드 드롭 시 떨어질 위치(섀도우)를 빈 칸에만 반투명하게 표시
+fn draw_shadow(d: &mut impl RaylibDraw, view: &GameView, first_row: usize) {
+    if view.mino == MinoKind::None {
+        return;
+    }
+    let (shadow_r, shadow_c) = view.shadow_pos;
+    let mino = view.mino.get_mino();
+    let shape = mino.get_rotated_shape(view.rotate);
+    for sr in 0..MINO_SIZE {
+        for sc in 0..MINO_SIZE {
+            if !shape.get_cell(sr, sc) {
+                continue;
+            }
+            let r = shadow_r + sr as i32;
+            let c = shadow_c + sc as i32;
+            if r < first_row as i32 || r >= BOARD_DEPTH as i32 || c < 0 || c >= BOARD_WIDTH as i32 {
+                continue;
+            }
+            if view.board.get_cell(r as usize, c as usize) != Some(MinoKind::None) {
+                continue;
+            }
+            let x = BOARD_X + c * CELL_SIZE;
+            let y = BOARD_Y + (r - first_row as i32) * CELL_SIZE;
+            d.draw_rectangle(x, y, CELL_SIZE, CELL_SIZE, view.mino.get_color().alpha(0.3));
+            d.draw_rectangle_lines(x, y, CELL_SIZE, CELL_SIZE, view.mino.get_color());
+        }
+    }
 }
 
 fn draw_mino_preview(d: &mut impl RaylibDraw, kind: MinoKind, x: i32, y: i32) {

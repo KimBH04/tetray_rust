@@ -39,11 +39,15 @@ pub struct Game {
     mino_hold: MinoHold,
     board: Board,
     score: Score,
+    shadow_depth: i32,
     game_over: bool,
 }
 
 pub struct GameView {
     pub board: Board,
+    pub mino: MinoKind,
+    pub rotate: Rotate,
+    pub shadow_pos: (i32, i32),
     pub nexts: [MinoKind; NEXT_PREVIEW_COUNT],
     pub hold: MinoKind,
     pub score: usize,
@@ -149,12 +153,18 @@ impl Game {
     pub fn new(seed: usize) -> Self {
         let mut queue = MinoQueue::new(seed);
         let mino = MinoKind::get_mino(queue.get_next());
+        let shape = mino.get_rotated_shape(Rotate::Straight);
+
+        let board = Board::new();
+        let shadow_depth = board.shadow_depth(SPAWN_POINT.0, SPAWN_POINT.1, shape);
+
         Self {
             runtime_mino: RuntimeTetromino::new(SPAWN_POINT.0, SPAWN_POINT.1, mino),
             mino_queue: queue,
             mino_hold: MinoHold::new(),
-            board: Board::new(),
+            board: board,
             score: Score::new(),
+            shadow_depth: shadow_depth,
             game_over: false,
         }
     }
@@ -164,19 +174,20 @@ impl Game {
             return Err(format!("Was Game Over"))
         }
 
+        let rt = &mut self.runtime_mino;
         match cmd {
             Command::Move { col } => {
-                let r = self.runtime_mino.r;
-                let c = self.runtime_mino.c;
-                if self.board.collision(r, c + col, self.runtime_mino.get_current_shape()) {
+                let r = rt.r;
+                let c = rt.c;
+                if self.board.collision(r, c + col, rt.get_current_shape()) {
                     return Err(format!("Failed to Move to: (r: {r}, c: {c})"))
                 }
-                self.runtime_mino.move_horizontal(col);
+                rt.move_horizontal(col);
 
+                self.shadow_depth = self.board.shadow_depth(rt.r, rt.c, rt.get_current_shape());
                 Ok(format!("Successed to Move to: (r: {r}, c: {c})"))
             },
             Command::Rotate { rot } => {
-                let rt = &mut self.runtime_mino;
                 let from = rt.rotated;
                 let to = rt.get_absolute_rotation(rot);
                 let shape = rt.mino.get_rotated_shape(to);
@@ -197,20 +208,14 @@ impl Game {
                     rt.c = kick_c;
                     rt.set_absolute_rotation(to);
 
+                    self.shadow_depth = self.board.shadow_depth(rt.r, rt.c, rt.get_current_shape());
                     return Ok(format!("Successed to Rotate from: {from} to: {to}"))
                 }
 
                 Err(format!("Failed to Rotate from: {from} to: {to}"))
             },
             Command::HardDrop => {
-                let rt = &mut self.runtime_mino;
-                let r = rt.r;
-                let c = rt.c;
-                let mut down = 1;
-                while !self.board.collision(r + down, c, rt.get_current_shape()) {
-                    down += 1;
-                }
-                rt.move_vertical(down - 1);
+                rt.r = self.shadow_depth;
                 self.drop_mino();
 
                 Ok(format!("Successed to HardDrop"))
@@ -238,6 +243,11 @@ impl Game {
                 }
 
                 self.mino_hold.holdable = false;
+                self.shadow_depth = self.board.shadow_depth(
+                    self.runtime_mino.r,
+                    self.runtime_mino.c,
+                    self.runtime_mino.get_current_shape()
+                );
 
                 Ok(format!("Successed to Hold"))
             },
@@ -262,6 +272,8 @@ impl Game {
             self.score.add_score((x + (1 << x >> 2)) * 100);
 
             self.pick_mino();
+
+            self.shadow_depth = self.board.shadow_depth(SPAWN_POINT.0, SPAWN_POINT.1, self.runtime_mino.get_current_shape());
             self.mino_hold.holdable = true;
             if !self.board.is_empty_line(ENDLINE) {
                 self.game_over = true;
@@ -290,6 +302,9 @@ impl Game {
 
         GameView {
             board: board,
+            mino: rt.mino.get_mino_kind(),
+            rotate: rt.rotated,
+            shadow_pos: (self.shadow_depth, rt.c),
             nexts: self.mino_queue.preview_list(),
             hold: self.mino_hold.hold,
             score: self.score.get_score(),

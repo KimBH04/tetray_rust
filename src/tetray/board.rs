@@ -46,6 +46,13 @@ impl Board {
         false
     }
 
+    pub fn shadow_depth(&self, mut r: i32, c: i32, shape: &Matrix5x5) -> i32 {
+        while !self.collision(r, c, shape) {
+            r += 1;
+        }
+        r - 1
+    }
+
     pub fn place(&mut self, r: i32, c: i32, shape: &Matrix5x5, kind: MinoKind) {
         for shape_r in 0..MINO_SIZE {
             for shape_c in 0..MINO_SIZE {
