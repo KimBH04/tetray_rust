@@ -1,6 +1,6 @@
 use core::fmt;
 
-use sola_raylib::color::Color;
+pub type RGBA = (u8, u8, u8, u8);
 
 const X: bool = false;
 const O: bool = true;
@@ -11,13 +11,13 @@ pub const MINO_COUNT: usize = 7;
 
 pub const MINO_NONE: Tetromino = Tetromino::new(
     MinoKind::None,
-    Color::new(0, 0, 0, 0),
+    (0, 0, 0, 0),
     Matrix5x5 { shape: [[X; MINO_SIZE]; MINO_SIZE] }
 );
 
 pub const MINO_J: Tetromino = Tetromino::new(
     MinoKind::J,
-    Color::new(60, 120, 255, 255),
+    (60, 120, 255, 255),
     Matrix5x5 {
         shape: [
             [X, X, X, X, X],
@@ -31,7 +31,7 @@ pub const MINO_J: Tetromino = Tetromino::new(
 
 pub const MINO_L: Tetromino = Tetromino::new(
     MinoKind::L,
-    Color::new(255, 150, 30, 255),
+    (255, 150, 30, 255),
     Matrix5x5 {
         shape: [
             [X, X, X, X, X],
@@ -45,7 +45,7 @@ pub const MINO_L: Tetromino = Tetromino::new(
 
 pub const MINO_S: Tetromino = Tetromino::new(
     MinoKind::S,
-    Color::new(60, 230, 80, 255),
+    (60, 230, 80, 255),
     Matrix5x5 {
         shape: [
             [X, X, X, X, X],
@@ -59,7 +59,7 @@ pub const MINO_S: Tetromino = Tetromino::new(
 
 pub const MINO_T: Tetromino = Tetromino::new(
     MinoKind::T,
-    Color::new(190, 80, 255, 255),
+    (190, 80, 255, 255),
     Matrix5x5 {
         shape: [
             [X, X, X, X, X],
@@ -73,7 +73,7 @@ pub const MINO_T: Tetromino = Tetromino::new(
 
 pub const MINO_Z: Tetromino = Tetromino::new(
     MinoKind::Z,
-    Color::new(255, 60, 60, 255),
+    (255, 60, 60, 255),
     Matrix5x5 {
         shape: [
             [X, X, X, X, X],
@@ -87,7 +87,7 @@ pub const MINO_Z: Tetromino = Tetromino::new(
 
 pub const MINO_I: Tetromino = Tetromino::new(
     MinoKind::I,
-    Color::new(0, 240, 240, 255),
+    (0, 240, 240, 255),
     Matrix5x5 {
         shape: [
             [X, X, X, X, X],
@@ -101,7 +101,7 @@ pub const MINO_I: Tetromino = Tetromino::new(
 
 pub const MINO_O: Tetromino = Tetromino::new(
     MinoKind::O,
-    Color::new(255, 220, 0, 255),
+    (255, 220, 0, 255),
     Matrix5x5 {
         shape: [
             [X, X, X, X, X],
@@ -130,7 +130,7 @@ pub struct Matrix5x5 {
 
 pub struct Tetromino {
     mino_kind: MinoKind,
-    color: Color,
+    color: RGBA,
     rotated_shape: [Matrix5x5; ROTATED_COUNT]
 }
 
@@ -154,16 +154,16 @@ impl fmt::Display for Rotate {
 }
 
 impl MinoKind {
-    pub const fn get_color(self) -> Color {
+    pub const fn get_color(self) -> RGBA {
         match self {
-            MinoKind::None => Color::new(0, 0, 0, 0),
-            MinoKind::J => Color::new(60, 120, 255, 255),
-            MinoKind::L => Color::new(255, 150, 30, 255),
-            MinoKind::S => Color::new(60, 230, 80, 255),
-            MinoKind::T => Color::new(190, 80, 255, 255),
-            MinoKind::Z => Color::new(255, 60, 60, 255),
-            MinoKind::I => Color::new(0, 240, 240, 255),
-            MinoKind::O => Color::new(255, 220, 0, 255),
+            MinoKind::None => (0, 0, 0, 255),
+            MinoKind::J => (60, 120, 255, 255),
+            MinoKind::L => (255, 150, 30, 255),
+            MinoKind::S => (60, 230, 80, 255),
+            MinoKind::T => (190, 80, 255, 255),
+            MinoKind::Z => (255, 60, 60, 255),
+            MinoKind::I => (0, 240, 240, 255),
+            MinoKind::O => (255, 220, 0, 255),
         }
     }
 
@@ -182,7 +182,7 @@ impl MinoKind {
 }
 
 impl Tetromino {
-    const fn new(mino_kind: MinoKind, color: Color, raw_shape: Matrix5x5) -> Self {
+    const fn new(mino_kind: MinoKind, color: RGBA, raw_shape: Matrix5x5) -> Self {
         let mut left = [[false; MINO_SIZE]; MINO_SIZE];
         let mut right = [[false; MINO_SIZE]; MINO_SIZE];
         let mut half = [[false; MINO_SIZE]; MINO_SIZE];
@@ -204,7 +204,7 @@ impl Tetromino {
 
         Self {
             mino_kind,
-            color: color,
+            color,
             rotated_shape: [
                 Matrix5x5 { shape: left },
                 raw_shape,
@@ -218,7 +218,7 @@ impl Tetromino {
         self.mino_kind
     }
 
-    pub fn get_color(&self) -> Color {
+    pub fn get_color(&self) -> RGBA {
         self.color
     }
 

@@ -5,7 +5,7 @@ use sola_raylib::{color::Color, consts::KeyboardKey, drawing::RaylibDraw, Raylib
 use crate::tetray::board::{BOARD_DEPTH, BOARD_WIDTH};
 use crate::tetray::game::GameView;
 use crate::tetray::runner::TetrayRunner;
-use crate::tetray::tetromino::{MINO_SIZE, MinoKind, Rotate};
+use crate::tetray::tetromino::{MINO_SIZE, MinoKind, RGBA, Rotate};
 
 // 화면에 그릴 행 수 (보드 하단 기준, 스폰 영역 포함)
 const VISIBLE_ROWS: usize = 22;
@@ -27,6 +27,10 @@ const SCREEN_H: i32 = 600;
 const GAME_OVER_TEXT: &str = "GAME OVER!";
 const GAME_OVER_SIZE: i32 = 30;
 const GAME_OVER_MARGIN: i32 = 20;
+
+fn to_color((r, g, b, a): RGBA) -> Color {
+    Color::new(r, g, b, a)
+}
 
 fn handle_input(win: &RaylibHandle, runner: &mut TetrayRunner) {
     if win.is_key_pressed(KeyboardKey::KEY_LEFT) || win.is_key_pressed_repeat(KeyboardKey::KEY_LEFT) {
@@ -63,7 +67,7 @@ fn draw_board(d: &mut impl RaylibDraw, view: &GameView) {
             let y = BOARD_Y + (r - first_row) as i32 * CELL_SIZE;
             if let Some(kind) = view.board.get_cell(r, c) {
                 if kind != MinoKind::None {
-                    d.draw_rectangle(x, y, CELL_SIZE, CELL_SIZE, kind.get_color());
+                    d.draw_rectangle(x, y, CELL_SIZE, CELL_SIZE, to_color(kind.get_color()));
                 }
             }
             d.draw_rectangle_lines(x, y, CELL_SIZE, CELL_SIZE, Color::LIGHTGRAY);
@@ -110,8 +114,8 @@ fn draw_shadow(d: &mut impl RaylibDraw, view: &GameView, first_row: usize) {
             }
             let x = BOARD_X + c * CELL_SIZE;
             let y = BOARD_Y + (r - first_row as i32) * CELL_SIZE;
-            d.draw_rectangle(x, y, CELL_SIZE, CELL_SIZE, view.mino.get_color().alpha(0.3));
-            d.draw_rectangle_lines(x, y, CELL_SIZE, CELL_SIZE, view.mino.get_color());
+            d.draw_rectangle(x, y, CELL_SIZE, CELL_SIZE, to_color(view.mino.get_color()).alpha(0.3));
+            d.draw_rectangle_lines(x, y, CELL_SIZE, CELL_SIZE, to_color(view.mino.get_color()));
         }
     }
 }
@@ -132,7 +136,7 @@ fn draw_mino_preview(d: &mut impl RaylibDraw, kind: MinoKind, x: i32, y: i32) {
                     y + r as i32 * PREVIEW_CELL,
                     PREVIEW_CELL,
                     PREVIEW_CELL,
-                    mino.get_color(),
+                    to_color(mino.get_color()),
                 );
             }
         }
