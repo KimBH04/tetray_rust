@@ -48,8 +48,10 @@ impl TetrayRunner {
         let running_arc = Arc::clone(&self.running);
 
         let thread = thread::spawn(move || {
-            let period = Duration::from_secs(1);
-            let mut deadline = Instant::now() + period;
+            let period_by = |g: &Game|
+                Duration::from_secs_f64(1f64 / g.get_level().max(1) as f64);
+
+            let mut deadline = Instant::now() + period_by(&game_arc.lock().unwrap());
 
             loop {
                 let wait = deadline.saturating_duration_since(Instant::now());
@@ -62,10 +64,10 @@ impl TetrayRunner {
                         }
 
                         game.update();
-                        deadline = Instant::now() + period;
+                        deadline = Instant::now() + period_by(&game);
                     },
                     Ok(Msg::HardDrop) | Ok(Msg::SoftDrop) | Ok(Msg::Hold) => {
-                        deadline = Instant::now() + period;
+                        deadline = Instant::now() + period_by(&game_arc.lock().unwrap());
                     },
                     Ok(Msg::Quit) | Err(RecvTimeoutError::Disconnected) => {
                         running_arc.store(false, Ordering::SeqCst);

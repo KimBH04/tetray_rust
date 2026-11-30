@@ -40,6 +40,7 @@ pub struct Game {
     board: Board,
     score: Score,
     shadow_depth: i32,
+    level: usize,
     game_over: bool,
 }
 
@@ -52,6 +53,7 @@ pub struct GameView {
     pub hold: MinoKind,
     pub score: usize,
     pub highscore: usize,
+    pub level: usize,
     pub ended: bool,
 }
 
@@ -165,6 +167,7 @@ impl Game {
             board: board,
             score: Score::new(),
             shadow_depth: shadow_depth,
+            level: 10,
             game_over: false,
         }
     }
@@ -270,6 +273,7 @@ impl Game {
 
             let x = self.board.update_board();
             self.score.add_score((x + (1 << x >> 2)) * 100);
+            self.level += x;
 
             self.pick_mino();
 
@@ -309,8 +313,13 @@ impl Game {
             hold: self.mino_hold.hold,
             score: self.score.get_score(),
             highscore: self.score.get_highscore(),
+            level: self.level / 10,
             ended: self.game_over,
         }
+    }
+
+    pub fn get_level(&self) -> usize {
+        self.level / 10
     }
 
     pub fn is_ended(&self) -> bool {

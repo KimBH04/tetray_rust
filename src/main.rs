@@ -27,6 +27,8 @@ const SCREEN_H: i32 = 600;
 const GAME_OVER_TEXT: &str = "GAME OVER!";
 const GAME_OVER_SIZE: i32 = 30;
 const GAME_OVER_MARGIN: i32 = 20;
+// 오른쪽 위 레벨 표시 여백
+const LEVEL_MARGIN: i32 = 10;
 
 fn to_color((r, g, b, a): RGBA) -> Color {
     Color::new(r, g, b, a)
@@ -163,6 +165,11 @@ fn draw_side_panels(d: &mut impl RaylibDraw, view: &GameView) {
     }
 }
 
+// 레벨 문구를 화면 오른쪽 위에 오른쪽 정렬로 표시
+fn draw_level(d: &mut impl RaylibDraw, text: &str, text_width: i32) {
+    d.draw_text(text, SCREEN_W - text_width - LEVEL_MARGIN, LEVEL_MARGIN, LABEL_SIZE, Color::DARKGRAY);
+}
+
 fn draw_game_over(d: &mut impl RaylibDraw, text_width: i32) {
     let y = SCREEN_H - GAME_OVER_SIZE - GAME_OVER_MARGIN;
     d.draw_text(GAME_OVER_TEXT, GAME_OVER_MARGIN, y, GAME_OVER_SIZE, Color::RED);
@@ -190,12 +197,15 @@ fn main() {
         handle_input(&win, &mut runner);
 
         let view = runner.get_game_state();
+        let level_text = format!("LEVEL {}", view.level);
+        let level_width = win.measure_text(&level_text, LABEL_SIZE);
 
         let mut d = win.begin_drawing(&thread);
         d.clear_background(Color::RAYWHITE);
         draw_board(&mut d, &view);
         draw_side_panels(&mut d, &view);
         d.draw_fps(10, 10);
+        draw_level(&mut d, &level_text, level_width);
         if view.ended {
             draw_game_over(&mut d, game_over_width);
         }
